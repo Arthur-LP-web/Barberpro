@@ -1,38 +1,29 @@
 
-# 💈 BarberPro
+# BarberPro — Sistema de Agendamento para Barbearias
 
-Sistema web de gerenciamento de agendamentos para barbearias.
+O BarberPro é um sistema web desenvolvido para ajudar barbearias a organizar seus agendamentos e acompanhar seus serviços.
 
-## Sobre o projeto
-
-O BarberPro foi desenvolvido para facilitar a organização de horários e atendimentos de uma barbearia.
+## Demonstração
+Acesse o aplicativo: https://arthur-lp-web.github.io/Barberpro/
 
 ## Funcionalidades
-
 - Cadastro de clientes
-- Agendamento de serviços
-- Lista de agendamentos
-- Conclusão de atendimentos
-- Exclusão de registros
-- Pesquisa de clientes
-- Resumo financeiro estimado
-- Armazenamento local no navegador
+- Registro de agendamentos
+- Organização de horários e serviços
+- Pesquisa de agendamentos
+- Controle de serviços concluídos
+- Estimativa de faturamento
 
 ## Tecnologias utilizadas
-
-- HTML5
-- CSS3
+- HTML
+- CSS
 - JavaScript
+- LocalStorage
 
-## Objetivo
+## Desenvolvimento
+Projeto desenvolvido com auxílio de inteligência artificial, incluindo ChatGPT, para apoiar a criação e a evolução do código.
 
-Projeto desenvolvido para aprendizagem e demonstração de desenvolvimento web com auxílio de inteligência artificial.
+## Observação
+Esta é uma versão demonstrativa. Os dados ficam armazenados no navegador utilizado e ainda não são sincronizados entre dispositivos.
 
-## Autor
-
-Arthur Lopes Conceição
-
-## Status
-
-Versão demonstrativa em desenvolvimento.
-
+**Status:** Projeto demonstrativo em desenvolvimento.
