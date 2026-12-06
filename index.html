@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BarberPro | Gestão de Barbearia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo">BARBER<span>PRO</span></div>
+    <span class="status">● Sistema online</span>
+  </header>
+
+  <main class="container">
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">PAINEL DE CONTROLE</p>
+        <h1>Bem-vindo ao BarberPro</h1>
+        <p>Gerencie seus clientes e agendamentos.</p>
+      </div>
+      <div class="today" id="today"></div>
+    </section>
+
+    <section class="stats">
+      <article class="stat-card">
+        <span>Total de agendamentos</span>
+        <strong id="total">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Pendentes</span>
+        <strong id="pending">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Concluídos</span>
+        <strong id="completed">0</strong>
+      </article>
+      <article class="stat-card">
+        <span>Faturamento concluído</span>
+        <strong id="revenue">R$ 0,00</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <h2>Novo agendamento</h2>
+      <form id="bookingForm">
+        <div class="form-grid">
+          <label>Nome do cliente
+            <input id="client" type="text" placeholder="Ex.: João Silva" required>
+          </label>
+          <label>Telefone
+            <input id="phone" type="tel" placeholder="(99) 99999-9999" required>
+          </label>
+          <label>Serviço
+            <select id="service" required>
+              <option value="">Selecione um serviço</option>
+              <option value="Corte de cabelo">Corte de cabelo</option>
+              <option value="Barba">Barba</option>
+              <option value="Corte + Barba">Corte + Barba</option>
+              <option value="Sobrancelha">Sobrancelha</option>
+            </select>
+          </label>
+          <label>Data
+            <input id="date" type="date" required>
+          </label>
+          <label>Horário
+            <input id="time" type="time" required>
+          </label>
+        </div>
+        <button type="submit">+ Adicionar agendamento</button>
+      </form>
+    </section>
+
+    <section class="panel">
+<div class="list-heading">
+  <h2>Agendamentos</h2>
+  <span id="count">0 registros</span>
+</div>
+
+<input
+  id="search"
+  type="search"
+  placeholder="Pesquisar cliente, telefone ou serviço..."
+  style="margin-bottom: 20px;"
+>
+      <div id="bookingList" class="booking-list"></div>
+    </section>
+  </main>
+
+  <footer>BarberPro © 2026 — Sistema de demonstração</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+<script src="script.js"></script>
+<script src="auth.js"></script>
+</body>
+</html>
