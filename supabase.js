@@ -1,5 +1,5 @@
 const SUPABASE_URL = "https://arthur-lp-web.github.io/Barberpro/";
-const SUPABASE_KEY = "sb_publishable_r4y2n2lP6pmHCdr-Wcs32w_7SOpgpBn";
+const SUPABASE_KEY = "https://tmkpjqkxdfywnumijyan.supabase.co/rest/v1/";
 
 const barberproSupabase = window.supabase.createClient(
   SUPABASE_URL,
