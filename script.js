@@ -2,11 +2,12 @@
 const form = document.getElementById("bookingForm");
 const bookingList = document.getElementById("bookingList");
 
+// Usa o cliente já criado em supabase.js
+const barberproDB = window.barberproSupabase;
+
 let bookings = [];
 let currentUser = null;
 let loading = false;
-
-const supabase = window.barberproSupabase;
 
 const prices = {
   "Corte de cabelo": 35,
@@ -16,6 +17,7 @@ const prices = {
 };
 
 const today = new Date();
+
 const todayString = [
   today.getFullYear(),
   String(today.getMonth() + 1).padStart(2, "0"),
@@ -32,8 +34,8 @@ document.getElementById("today").textContent =
 document.getElementById("date").min = todayString;
 
 function showError(message) {
-  alert("Erro: " + message);
   console.error(message);
+  alert("Erro: " + message);
 }
 
 function renderBookings() {
@@ -156,7 +158,7 @@ async function loadBookings() {
 
   loading = true;
 
-  const { data, error } = await supabase
+  const { data, error } = await barberproDB
     .from("bookings")
     .select("*")
     .eq("user_id", currentUser.id)
@@ -165,7 +167,7 @@ async function loadBookings() {
   loading = false;
 
   if (error) {
-    showError("Não foi possível carregar agendamentos: " + error.message);
+    showError("Erro ao carregar agendamentos: " + error.message);
     return;
   }
 
@@ -186,14 +188,14 @@ async function loadBookings() {
 async function updateBooking(id, changes) {
   if (!currentUser) return;
 
-  const { error } = await supabase
+  const { error } = await barberproDB
     .from("bookings")
     .update(changes)
     .eq("id", id)
     .eq("user_id", currentUser.id);
 
   if (error) {
-    showError("Não foi possível atualizar: " + error.message);
+    showError("Erro ao atualizar: " + error.message);
     return;
   }
 
@@ -203,14 +205,14 @@ async function updateBooking(id, changes) {
 async function deleteBooking(id) {
   if (!currentUser) return;
 
-  const { error } = await supabase
+  const { error } = await barberproDB
     .from("bookings")
     .delete()
     .eq("id", id)
     .eq("user_id", currentUser.id);
 
   if (error) {
-    showError("Não foi possível excluir: " + error.message);
+    showError("Erro ao excluir: " + error.message);
     return;
   }
 
@@ -221,7 +223,7 @@ form.addEventListener("submit", async event => {
   event.preventDefault();
 
   if (!currentUser) {
-    alert("Entre na sua conta antes de cadastrar um agendamento.");
+    alert("Entre na sua conta antes de cadastrar.");
     return;
   }
 
@@ -253,44 +255,51 @@ form.addEventListener("submit", async event => {
   }
 
   const submitButton = form.querySelector('button[type="submit"]');
-  submitButton.disabled = true;
 
-  const { error } = await supabase
-    .from("bookings")
-    .insert({
-      user_id: currentUser.id,
-      client,
-      phone,
-      service,
-      price: prices[service] || 0,
-      booking_date: date,
-      booking_time: time,
-      completed: false
-    });
+  if (submitButton) submitButton.disabled = true;
 
-  submitButton.disabled = false;
+  try {
+    const { error } = await barberproDB
+      .from("bookings")
+      .insert({
+        user_id: currentUser.id,
+        client,
+        phone,
+        service,
+        price: prices[service] || 0,
+        booking_date: date,
+        booking_time: time,
+        completed: false
+      });
 
-  if (error) {
-    showError("Não foi possível cadastrar: " + error.message);
-    return;
+    if (error) {
+      showError("Não foi possível cadastrar: " + error.message);
+      return;
+    }
+
+    await loadBookings();
+
+    form.reset();
+
+    document.getElementById("date").min = todayString;
+
+    alert("Agendamento cadastrado com sucesso!");
+
+  } catch (error) {
+    showError(error.message);
+
+  } finally {
+    if (submitButton) submitButton.disabled = false;
   }
-
-  await loadBookings();
-  form.reset();
-
-  document.getElementById("date").min = todayString;
-
-  alert("Agendamento cadastrado com sucesso!");
 });
 
-// Inicialização e recuperação da sessão
 async function initializeBarberPro() {
-  if (!supabase) {
-    showError("Supabase não foi inicializado.");
+  if (!barberproDB) {
+    showError("Cliente Supabase não encontrado. Confira supabase.js.");
     return;
   }
 
-  const { data, error } = await supabase.auth.getSession();
+  const { data, error } = await barberproDB.auth.getSession();
 
   if (error) {
     showError("Erro ao verificar login: " + error.message);
@@ -301,7 +310,7 @@ async function initializeBarberPro() {
 
   await loadBookings();
 
-  supabase.auth.onAuthStateChange((_event, session) => {
+  barberproDB.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
 
     Promise.resolve().then(() => loadBookings());
