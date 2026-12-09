@@ -1,23 +1,55 @@
+
+/* =================================
+   BARBERPRO — DESIGN PROFISSIONAL
+================================= */
+
+:root {
+  --background: #0c0d10;
+  --surface: #15171c;
+  --surface-light: #1d2027;
+  --border: #2b2e37;
+  --gold: #d8aa54;
+  --gold-light: #f0ca7c;
+  --text: #f5f5f5;
+  --muted: #9b9da6;
+  --green: #45bd7b;
+  --red: #d45b62;
+}
+
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-body {
-  background: #101114;
-  color: #f4f4f4;
-  font-family: Arial, sans-serif;
+html {
+  scroll-behavior: smooth;
 }
 
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, #202027 0%, transparent 55%),
+    var(--background);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  line-height: 1.5;
+}
+
+/* CABEÇALHO */
+
 .topbar {
-  height: 75px;
+  min-height: 76px;
   padding: 0 7%;
-  background: #18191d;
-  border-bottom: 1px solid #303137;
+  background: rgba(21, 23, 28, 0.95);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  backdrop-filter: blur(12px);
 }
 
 .logo {
@@ -27,16 +59,19 @@ body {
 }
 
 .logo span {
-  color: #d8aa54;
+  color: var(--gold);
 }
 
 .status {
-  color: #70d69a;
+  color: var(--green);
   font-size: 13px;
+  font-weight: 600;
 }
 
+/* CONTEÚDO PRINCIPAL */
+
 .container {
-  max-width: 1100px;
+  max-width: 1150px;
   width: 90%;
   margin: 45px auto;
 }
@@ -46,55 +81,79 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  margin-bottom: 30px;
+  margin-bottom: 32px;
 }
 
 .eyebrow {
-  color: #d8aa54;
-  font-size: 12px;
-  letter-spacing: 2px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2.5px;
   margin-bottom: 12px;
 }
 
 h1 {
-  font-size: clamp(24px, 4vw, 34px);
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.2;
   margin-bottom: 10px;
+  letter-spacing: -1px;
 }
 
 .welcome p:not(.eyebrow) {
-  color: #999;
+  color: var(--muted);
+  font-size: 15px;
 }
 
 .today {
-  color: #d8aa54;
+  color: var(--gold-light);
   font-size: 14px;
+  font-weight: 600;
+  background: rgba(216, 170, 84, 0.08);
+  border: 1px solid rgba(216, 170, 84, 0.2);
+  padding: 12px 17px;
+  border-radius: 10px;
 }
+
+/* INDICADORES */
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-  margin-bottom: 25px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 17px;
+  margin-bottom: 26px;
 }
 
-.stat-card, .panel {
-  background: #1b1c21;
-  border: 1px solid #303137;
-  border-radius: 12px;
+.stat-card,
+.panel {
+  background: linear-gradient(145deg, #1b1e25, #14161b);
+  border: 1px solid var(--border);
+  border-radius: 15px;
   padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card {
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(216, 170, 84, 0.5);
 }
 
 .stat-card span {
-  color: #aaa;
-  font-size: 14px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .stat-card strong {
   display: block;
-  font-size: 30px;
-  color: #d8aa54;
-  margin-top: 14px;
+  font-size: clamp(24px, 3vw, 32px);
+  color: var(--gold);
+  margin-top: 12px;
 }
+
+/* PAINÉIS */
 
 .panel {
   margin-bottom: 24px;
@@ -103,133 +162,252 @@ h1 {
 h2 {
   font-size: 20px;
   margin-bottom: 22px;
+  font-weight: 700;
 }
+
+/* FORMULÁRIO */
 
 .form-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 19px;
 }
 
 label {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  color: #ccc;
+  color: #d1d2d6;
   font-size: 13px;
+  font-weight: 600;
 }
 
-input, select {
+input,
+select {
   width: 100%;
-  padding: 13px;
-  border: 1px solid #393a40;
-  border-radius: 7px;
-  background: #111216;
-  color: white;
+  min-height: 46px;
+  padding: 12px 14px;
+  border: 1px solid #363943;
+  border-radius: 9px;
+  background: #101217;
+  color: var(--text);
   outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-input:focus, select:focus {
-  border-color: #d8aa54;
+input::placeholder {
+  color: #737681;
 }
+
+input:focus,
+select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(216, 170, 84, 0.12);
+}
+
+input[type="date"],
+input[type="time"] {
+  color-scheme: dark;
+}
+
+/* BOTÕES */
 
 button {
+  min-height: 43px;
   border: none;
-  border-radius: 7px;
-  padding: 13px 18px;
-  background: #d8aa54;
-  color: #151515;
-  font-weight: bold;
+  border-radius: 9px;
+  padding: 12px 18px;
+  background: linear-gradient(135deg, var(--gold-light), var(--gold));
+  color: #17130b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
   cursor: pointer;
-}
-
-form button {
-  margin-top: 22px;
+  transition: transform 0.2s, opacity 0.2s, box-shadow 0.2s;
 }
 
 button:hover {
-  opacity: 0.85;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 18px rgba(216, 170, 84, 0.2);
 }
+
+button:active {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+form button {
+  margin-top: 23px;
+}
+
+/* LISTA DE AGENDAMENTOS */
 
 .list-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
 }
 
 .list-heading span {
-  color: #999;
+  color: var(--muted);
   font-size: 13px;
 }
 
+#search {
+  margin-bottom: 20px;
+}
+
 .booking {
-  background: #24252b;
-  border: 1px solid #36373e;
-  border-radius: 8px;
-  padding: 17px;
-  margin-bottom: 12px;
+  background: var(--surface-light);
+  border: 1px solid #30343e;
+  border-radius: 12px;
+  padding: 19px;
+  margin-bottom: 13px;
   display: flex;
   justify-content: space-between;
-  gap: 15px;
+  gap: 18px;
   align-items: center;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.booking:hover {
+  border-color: rgba(216, 170, 84, 0.4);
+  transform: translateY(-2px);
+}
+
+.booking-info {
+  min-width: 0;
 }
 
 .booking-info strong {
   display: block;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: #fff;
 }
 
 .booking-info small {
-  color: #aaa;
-  line-height: 1.7;
+  color: #a9abb4;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
 }
 
 .actions {
   display: flex;
-  gap: 8px;
+  gap: 9px;
   flex-wrap: wrap;
+  flex-shrink: 0;
 }
 
 .actions button {
-  padding: 9px 11px;
+  min-height: 36px;
+  padding: 9px 13px;
   font-size: 12px;
 }
 
 .actions .delete {
-  background: #a83e43;
+  background: #a93e48;
   color: white;
 }
 
 .actions .done {
-  background: #27794c;
+  background: #26794e;
   color: white;
 }
 
 .empty {
-  color: #999;
+  color: var(--muted);
   text-align: center;
-  padding: 30px;
+  padding: 35px 15px;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
 }
+
+/* RODAPÉ */
 
 footer {
   text-align: center;
-  padding: 30px;
-  color: #777;
+  padding: 30px 15px;
+  color: #777b85;
   font-size: 12px;
+  border-top: 1px solid var(--border);
+  margin-top: 50px;
 }
 
-@media (max-width: 650px) {
+/* ACESSIBILIDADE */
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}
+
+/* TABLETS */
+
+@media (max-width: 900px) {
   .stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .form-grid {
-    grid-template-columns: 1fr;
+  .container {
+    width: 92%;
+  }
+}
+
+/* CELULARES */
+
+@media (max-width: 600px) {
+  .topbar {
+    min-height: 66px;
+    padding: 0 5%;
+  }
+
+  .logo {
+    font-size: 21px;
+  }
+
+  .container {
+    width: 92%;
+    margin: 28px auto;
   }
 
   .welcome {
     align-items: flex-start;
     flex-direction: column;
+    margin-bottom: 24px;
+  }
+
+  .today {
+    font-size: 12px;
+  }
+
+  .stats {
+    gap: 11px;
+  }
+
+  .stat-card,
+  .panel {
+    padding: 17px;
+    border-radius: 12px;
+  }
+
+  .stat-card strong {
+    font-size: 25px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
   }
 
   .booking {
@@ -237,7 +415,35 @@ footer {
     flex-direction: column;
   }
 
-  .topbar {
-    padding: 0 5%;
+  .actions {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+
+  .list-heading {
+    align-items: flex-start;
+  }
+
+  h2 {
+    font-size: 18px;
+  }
+}
+
+/* TELAS MUITO PEQUENAS */
+
+@media (max-width: 360px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .status {
+    font-size: 11px;
+  }
+
+  .list-heading {
+    flex-direction: column;
   }
 }
