@@ -1,14 +1,12 @@
 const form = document.getElementById("bookingForm");
 const bookingList = document.getElementById("bookingList");
 
-// Usa o cliente já criado em supabase.js
 const barberproDB = window.barberproSupabase;
 
 let bookings = [];
 let currentUser = null;
 let loading = false;
 
-// Preços dos serviços
 const prices = {
   "Corte de cabelo": 35,
   "Barba": 25,
@@ -16,7 +14,6 @@ const prices = {
   "Sobrancelha": 15
 };
 
-// Data atual
 function getLocalDateString(date = new Date()) {
   return [
     date.getFullYear(),
@@ -40,11 +37,8 @@ if (todayElement) {
 
 const dateInput = document.getElementById("date");
 
-if (dateInput) {
-  dateInput.min = todayString;
-}
+if (dateInput) dateInput.min = todayString;
 
-// Formatação de dinheiro
 function formatMoney(value) {
   return Number(value || 0).toLocaleString("pt-BR", {
     style: "currency",
@@ -52,13 +46,15 @@ function formatMoney(value) {
   });
 }
 
-// Exibição de erros
 function showError(message) {
   console.error(message);
   alert("Erro: " + message);
 }
 
-// Cria o painel financeiro automaticamente
+// ======================================
+// PAINEL FINANCEIRO
+// ======================================
+
 function createFinancialDashboard() {
   if (document.getElementById("financialDashboard")) return;
 
@@ -205,10 +201,6 @@ function createFinancialDashboard() {
       #financialDashboard .finance-grid {
         grid-template-columns: 1fr;
       }
-
-      #financialDashboard .history-item {
-        align-items: flex-start;
-      }
     }
   `;
 
@@ -223,7 +215,6 @@ function createFinancialDashboard() {
   }
 }
 
-// Atualiza o painel financeiro
 function renderFinancialDashboard() {
   const completedBookings = bookings.filter(b => b.completed);
 
@@ -236,13 +227,11 @@ function renderFinancialDashboard() {
   );
 
   const dailyRevenue = completedToday.reduce(
-    (sum, b) => sum + Number(b.price || 0),
-    0
+    (sum, b) => sum + Number(b.price || 0), 0
   );
 
   const monthlyRevenue = completedThisMonth.reduce(
-    (sum, b) => sum + Number(b.price || 0),
-    0
+    (sum, b) => sum + Number(b.price || 0), 0
   );
 
   document.getElementById("dailyRevenue").textContent =
@@ -258,7 +247,6 @@ function renderFinancialDashboard() {
     completedToday.length;
 
   const history = document.getElementById("financialHistory");
-
   history.innerHTML = "";
 
   const recentBookings = completedBookings
@@ -298,7 +286,334 @@ function renderFinancialDashboard() {
   });
 }
 
-// Atualiza os agendamentos
+// ======================================
+// ÁREA DE CLIENTES
+// ======================================
+
+function createCustomerDashboard() {
+  if (document.getElementById("customerDashboard")) return;
+
+  const section = document.createElement("section");
+  section.id = "customerDashboard";
+  section.className = "panel";
+
+  section.innerHTML = `
+    <div class="customer-header">
+      <div>
+        <h2>Clientes</h2>
+        <p>Conheça seus clientes e acompanhe o histórico deles.</p>
+      </div>
+      <span id="customerCount">0 clientes</span>
+    </div>
+
+    <input
+      id="customerSearch"
+      type="search"
+      placeholder="Pesquisar por nome ou telefone..."
+      aria-label="Pesquisar clientes"
+    >
+
+    <div id="customerList">
+      <p class="empty">Nenhum cliente cadastrado ainda.</p>
+    </div>
+  `;
+
+  const style = document.createElement("style");
+  style.id = "customerDashboardStyles";
+
+  style.textContent = `
+    #customerDashboard {
+      margin-bottom: 24px;
+    }
+
+    #customerDashboard .customer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    #customerDashboard .customer-header h2 {
+      margin-bottom: 6px;
+    }
+
+    #customerDashboard .customer-header p {
+      color: #94a3b8;
+      margin: 0;
+    }
+
+    #customerDashboard #customerCount {
+      color: #60a5fa;
+      font-size: 13px;
+    }
+
+    #customerDashboard #customerSearch {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px 15px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      border: 1px solid #263852;
+      background: #101a2b;
+      color: #e2e8f0;
+      outline: none;
+    }
+
+    #customerDashboard #customerSearch:focus {
+      border-color: #3b82f6;
+    }
+
+    #customerDashboard .customer-card {
+      background: #101a2b;
+      border: 1px solid #263852;
+      border-radius: 13px;
+      padding: 17px;
+      margin-bottom: 13px;
+    }
+
+    #customerDashboard .customer-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    #customerDashboard .customer-name {
+      color: #e2e8f0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    #customerDashboard .customer-phone {
+      color: #94a3b8;
+      display: block;
+      margin-top: 5px;
+      font-size: 13px;
+    }
+
+    #customerDashboard .customer-spent {
+      color: #70d69a;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    #customerDashboard .customer-stats {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    #customerDashboard details {
+      margin-top: 15px;
+      border-top: 1px solid #263852;
+      padding-top: 12px;
+    }
+
+    #customerDashboard summary {
+      color: #60a5fa;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    #customerDashboard .customer-visit {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #263852;
+      font-size: 13px;
+    }
+
+    #customerDashboard .customer-visit span {
+      color: #cbd5e1;
+    }
+
+    #customerDashboard .customer-visit small {
+      color: #94a3b8;
+      text-align: right;
+    }
+
+    @media (max-width: 600px) {
+      #customerDashboard .customer-top {
+        flex-direction: column;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const bookingPanel = bookingList.closest(".panel");
+
+  if (bookingPanel && bookingPanel.parentNode) {
+    bookingPanel.parentNode.insertBefore(section, bookingPanel);
+  } else {
+    document.body.appendChild(section);
+  }
+
+  document.getElementById("customerSearch")
+    .addEventListener("input", renderCustomers);
+}
+
+function getCustomers() {
+  const customerMap = new Map();
+
+  bookings.forEach(booking => {
+    const phoneDigits = String(booking.phone || "").replace(/\D/g, "");
+    const key = phoneDigits || String(booking.client || "").toLowerCase();
+
+    if (!customerMap.has(key)) {
+      customerMap.set(key, {
+        name: booking.client,
+        phone: booking.phone,
+        bookings: []
+      });
+    }
+
+    const customer = customerMap.get(key);
+
+    customer.bookings.push(booking);
+
+    if (
+      (booking.date + booking.time) >
+      (customer.lastDate || "")
+    ) {
+      customer.name = booking.client;
+      customer.phone = booking.phone;
+      customer.lastDate = booking.date + booking.time;
+    }
+  });
+
+  return Array.from(customerMap.values()).map(customer => {
+    const completed = customer.bookings.filter(b => b.completed);
+
+    const totalSpent = completed.reduce(
+      (sum, b) => sum + Number(b.price || 0), 0
+    );
+
+    customer.bookings.sort((a, b) =>
+      (b.date + b.time).localeCompare(a.date + a.time)
+    );
+
+    return {
+      ...customer,
+      totalSpent,
+      completedCount: completed.length,
+      totalBookings: customer.bookings.length
+    };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function renderCustomers() {
+  const customerList = document.getElementById("customerList");
+  const customerCount = document.getElementById("customerCount");
+
+  if (!customerList || !customerCount) return;
+
+  const customers = getCustomers();
+
+  customerCount.textContent =
+    `${customers.length} ${customers.length === 1 ? "cliente" : "clientes"}`;
+
+  const searchTerm = (
+    document.getElementById("customerSearch")?.value || ""
+  ).toLowerCase();
+
+  const filteredCustomers = customers.filter(customer =>
+    customer.name.toLowerCase().includes(searchTerm) ||
+    String(customer.phone).toLowerCase().includes(searchTerm)
+  );
+
+  customerList.innerHTML = "";
+
+  if (customers.length === 0) {
+    customerList.innerHTML =
+      '<p class="empty">Nenhum cliente cadastrado ainda. Os clientes aparecerão aqui quando você criar agendamentos.</p>';
+    return;
+  }
+
+  if (filteredCustomers.length === 0) {
+    customerList.innerHTML =
+      '<p class="empty">Nenhum cliente encontrado.</p>';
+    return;
+  }
+
+  filteredCustomers.forEach(customer => {
+    const card = document.createElement("article");
+    card.className = "customer-card";
+
+    const top = document.createElement("div");
+    top.className = "customer-top";
+
+    const identity = document.createElement("div");
+
+    const name = document.createElement("div");
+    name.className = "customer-name";
+    name.textContent = customer.name;
+
+    const phone = document.createElement("small");
+    phone.className = "customer-phone";
+    phone.textContent = customer.phone;
+
+    identity.append(name, phone);
+
+    const spent = document.createElement("strong");
+    spent.className = "customer-spent";
+    spent.textContent = formatMoney(customer.totalSpent);
+
+    top.append(identity, spent);
+
+    const stats = document.createElement("div");
+    stats.className = "customer-stats";
+
+    const visits = document.createElement("span");
+    visits.textContent =
+      `${customer.completedCount} atendimentos concluídos`;
+
+    const appointments = document.createElement("span");
+    appointments.textContent =
+      `${customer.totalBookings} agendamentos`;
+
+    stats.append(visits, appointments);
+
+    const details = document.createElement("details");
+
+    const summary = document.createElement("summary");
+    summary.textContent = "Ver histórico de serviços";
+
+    details.appendChild(summary);
+
+    customer.bookings.slice(0, 10).forEach(booking => {
+      const visit = document.createElement("div");
+      visit.className = "customer-visit";
+
+      const description = document.createElement("span");
+      description.textContent =
+        `${booking.service} • ${booking.date.split("-").reverse().join("/")}`;
+
+      const result = document.createElement("small");
+      result.textContent = booking.completed
+        ? `Concluído • ${formatMoney(booking.price)}`
+        : "Agendado • Pendente";
+
+      visit.append(description, result);
+      details.appendChild(visit);
+    });
+
+    card.append(top, stats, details);
+    customerList.appendChild(card);
+  });
+}
+
+// ======================================
+// AGENDAMENTOS
+// ======================================
+
 function renderBookings() {
   const total = bookings.length;
   const completed = bookings.filter(b => b.completed).length;
@@ -319,6 +634,7 @@ function renderBookings() {
     `${total} registros`;
 
   renderFinancialDashboard();
+  renderCustomers();
 
   if (total === 0) {
     bookingList.innerHTML =
@@ -419,7 +735,10 @@ function renderBookings() {
     });
 }
 
-// Busca os agendamentos no Supabase
+// ======================================
+// BANCO DE DADOS
+// ======================================
+
 async function loadBookings() {
   if (!currentUser) {
     bookings = [];
@@ -456,7 +775,6 @@ async function loadBookings() {
   renderBookings();
 }
 
-// Concluir ou atualizar agendamento
 async function updateBooking(id, changes) {
   if (!currentUser) return;
 
@@ -474,7 +792,6 @@ async function updateBooking(id, changes) {
   await loadBookings();
 }
 
-// Excluir agendamento
 async function deleteBooking(id) {
   if (!currentUser) return;
 
@@ -492,7 +809,10 @@ async function deleteBooking(id) {
   await loadBookings();
 }
 
-// Criar novo agendamento
+// ======================================
+// NOVO AGENDAMENTO
+// ======================================
+
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -567,7 +887,10 @@ form.addEventListener("submit", async event => {
   }
 });
 
-// Inicialização do BarberPro
+// ======================================
+// INICIALIZAÇÃO
+// ======================================
+
 async function initializeBarberPro() {
   if (!barberproDB) {
     showError("Cliente Supabase não encontrado. Confira supabase.js.");
@@ -575,6 +898,7 @@ async function initializeBarberPro() {
   }
 
   createFinancialDashboard();
+  createCustomerDashboard();
 
   const { data, error } = await barberproDB.auth.getSession();
 
@@ -594,9 +918,7 @@ async function initializeBarberPro() {
   });
 }
 
-// Pesquisa de agendamentos
 document.getElementById("search")
   ?.addEventListener("input", renderBookings);
 
-// Inicia o sistema
 initializeBarberPro();
