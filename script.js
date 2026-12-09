@@ -1,4 +1,3 @@
-
 const form = document.getElementById("bookingForm");
 const bookingList = document.getElementById("bookingList");
 
