@@ -509,6 +509,7 @@ function getCustomers() {
   }).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+
 function renderCustomers() {
   const customerList = document.getElementById("customerList");
   const customerCount = document.getElementById("customerCount");
@@ -533,7 +534,7 @@ function renderCustomers() {
 
   if (customers.length === 0) {
     customerList.innerHTML =
-      '<p class="empty">Nenhum cliente cadastrado ainda. Os clientes aparecerão aqui quando você criar agendamentos.</p>';
+      '<p class="empty">Nenhum cliente cadastrado ainda.</p>';
     return;
   }
 
@@ -581,6 +582,50 @@ function renderCustomers() {
 
     stats.append(visits, appointments);
 
+    // BOTÃO DO WHATSAPP
+    const whatsappButton = document.createElement("button");
+    whatsappButton.type = "button";
+    whatsappButton.textContent = "📲 Chamar no WhatsApp";
+
+    whatsappButton.style.cssText = `
+      background: #16a34a;
+      color: white;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 16px;
+      margin-top: 15px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 13px;
+    `;
+
+    const digits = String(customer.phone || "").replace(/\D/g, "");
+
+    let whatsappNumber = "";
+
+    if (digits.startsWith("55") && (digits.length === 12 || digits.length === 13)) {
+      whatsappNumber = digits;
+    } else if (digits.length === 10 || digits.length === 11) {
+      whatsappNumber = "55" + digits;
+    }
+
+    if (!whatsappNumber) {
+      whatsappButton.disabled = true;
+      whatsappButton.textContent = "Número inválido para WhatsApp";
+      whatsappButton.style.opacity = "0.5";
+      whatsappButton.style.cursor = "not-allowed";
+    } else {
+      whatsappButton.addEventListener("click", () => {
+        const message =
+          `Olá, ${customer.name}! Tudo bem? Aqui é da barbearia. Como podemos ajudar?`;
+
+        const url =
+          `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+    }
+
     const details = document.createElement("details");
 
     const summary = document.createElement("summary");
@@ -605,10 +650,11 @@ function renderCustomers() {
       details.appendChild(visit);
     });
 
-    card.append(top, stats, details);
+    card.append(top, stats, whatsappButton, details);
     customerList.appendChild(card);
   });
 }
+
 
 // ======================================
 // AGENDAMENTOS
