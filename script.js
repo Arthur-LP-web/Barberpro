@@ -8,6 +8,7 @@ let bookings = [];
 let currentUser = null;
 let loading = false;
 
+// Preços dos serviços
 const prices = {
   "Corte de cabelo": 35,
   "Barba": 25,
@@ -15,28 +16,289 @@ const prices = {
   "Sobrancelha": 15
 };
 
-const today = new Date();
+// Data atual
+function getLocalDateString(date = new Date()) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0")
+  ].join("-");
+}
 
-const todayString = [
-  today.getFullYear(),
-  String(today.getMonth() + 1).padStart(2, "0"),
-  String(today.getDate()).padStart(2, "0")
-].join("-");
+const todayString = getLocalDateString();
+const currentMonth = todayString.slice(0, 7);
 
-document.getElementById("today").textContent =
-  today.toLocaleDateString("pt-BR", {
+const todayElement = document.getElementById("today");
+
+if (todayElement) {
+  todayElement.textContent = new Date().toLocaleDateString("pt-BR", {
     day: "2-digit",
     month: "long",
     year: "numeric"
   });
+}
 
-document.getElementById("date").min = todayString;
+const dateInput = document.getElementById("date");
 
+if (dateInput) {
+  dateInput.min = todayString;
+}
+
+// Formatação de dinheiro
+function formatMoney(value) {
+  return Number(value || 0).toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL"
+  });
+}
+
+// Exibição de erros
 function showError(message) {
   console.error(message);
   alert("Erro: " + message);
 }
 
+// Cria o painel financeiro automaticamente
+function createFinancialDashboard() {
+  if (document.getElementById("financialDashboard")) return;
+
+  const dashboard = document.createElement("section");
+  dashboard.id = "financialDashboard";
+  dashboard.className = "panel";
+
+  dashboard.innerHTML = `
+    <div class="finance-header">
+      <div>
+        <h2>Painel financeiro</h2>
+        <p>Acompanhe os resultados da sua barbearia.</p>
+      </div>
+    </div>
+
+    <div class="finance-grid">
+      <div class="finance-card">
+        <span>Faturamento de hoje</span>
+        <strong id="dailyRevenue">R$ 0,00</strong>
+        <small>Serviços concluídos hoje</small>
+      </div>
+
+      <div class="finance-card">
+        <span>Faturamento do mês</span>
+        <strong id="monthlyRevenue">R$ 0,00</strong>
+        <small>Serviços concluídos neste mês</small>
+      </div>
+
+      <div class="finance-card">
+        <span>Atendimentos concluídos</span>
+        <strong id="totalFinished">0</strong>
+        <small>Total de serviços finalizados</small>
+      </div>
+
+      <div class="finance-card">
+        <span>Atendimentos de hoje</span>
+        <strong id="finishedToday">0</strong>
+        <small>Serviços finalizados hoje</small>
+      </div>
+    </div>
+
+    <div class="finance-history">
+      <h3>Histórico financeiro</h3>
+      <div id="financialHistory">
+        <p class="empty">Nenhum serviço concluído ainda.</p>
+      </div>
+    </div>
+  `;
+
+  const style = document.createElement("style");
+  style.id = "financialDashboardStyles";
+
+  style.textContent = `
+    #financialDashboard {
+      margin-bottom: 24px;
+    }
+
+    #financialDashboard .finance-header {
+      margin-bottom: 20px;
+    }
+
+    #financialDashboard .finance-header h2 {
+      margin-bottom: 6px;
+    }
+
+    #financialDashboard .finance-header p {
+      color: #94a3b8;
+      margin: 0;
+    }
+
+    #financialDashboard .finance-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    #financialDashboard .finance-card {
+      background: #101a2b;
+      border: 1px solid #263852;
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    #financialDashboard .finance-card span {
+      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    #financialDashboard .finance-card strong {
+      color: #60a5fa;
+      font-size: 25px;
+      overflow-wrap: anywhere;
+    }
+
+    #financialDashboard .finance-card small {
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    #financialDashboard .finance-history {
+      margin-top: 26px;
+    }
+
+    #financialDashboard .finance-history h3 {
+      margin-bottom: 15px;
+    }
+
+    #financialDashboard .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid #263852;
+    }
+
+    #financialDashboard .history-info {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    #financialDashboard .history-info strong {
+      color: #e2e8f0;
+      overflow-wrap: anywhere;
+    }
+
+    #financialDashboard .history-info small {
+      color: #94a3b8;
+    }
+
+    #financialDashboard .history-price {
+      color: #70d69a;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      #financialDashboard .finance-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #financialDashboard .history-item {
+        align-items: flex-start;
+      }
+    }
+  `;
+
+  document.head.appendChild(style);
+
+  const bookingPanel = bookingList.closest(".panel");
+
+  if (bookingPanel && bookingPanel.parentNode) {
+    bookingPanel.parentNode.insertBefore(dashboard, bookingPanel);
+  } else {
+    document.body.appendChild(dashboard);
+  }
+}
+
+// Atualiza o painel financeiro
+function renderFinancialDashboard() {
+  const completedBookings = bookings.filter(b => b.completed);
+
+  const completedToday = completedBookings.filter(
+    b => b.date === todayString
+  );
+
+  const completedThisMonth = completedBookings.filter(
+    b => b.date && b.date.startsWith(currentMonth)
+  );
+
+  const dailyRevenue = completedToday.reduce(
+    (sum, b) => sum + Number(b.price || 0),
+    0
+  );
+
+  const monthlyRevenue = completedThisMonth.reduce(
+    (sum, b) => sum + Number(b.price || 0),
+    0
+  );
+
+  document.getElementById("dailyRevenue").textContent =
+    formatMoney(dailyRevenue);
+
+  document.getElementById("monthlyRevenue").textContent =
+    formatMoney(monthlyRevenue);
+
+  document.getElementById("totalFinished").textContent =
+    completedBookings.length;
+
+  document.getElementById("finishedToday").textContent =
+    completedToday.length;
+
+  const history = document.getElementById("financialHistory");
+
+  history.innerHTML = "";
+
+  const recentBookings = completedBookings
+    .slice()
+    .sort((a, b) =>
+      (b.date + b.time).localeCompare(a.date + a.time)
+    )
+    .slice(0, 10);
+
+  if (recentBookings.length === 0) {
+    history.innerHTML =
+      '<p class="empty">Nenhum serviço concluído ainda.</p>';
+    return;
+  }
+
+  recentBookings.forEach(booking => {
+    const item = document.createElement("div");
+    item.className = "history-item";
+
+    const info = document.createElement("div");
+    info.className = "history-info";
+
+    const name = document.createElement("strong");
+    name.textContent = booking.client;
+
+    const details = document.createElement("small");
+    details.textContent =
+      `${booking.service} • ${booking.date.split("-").reverse().join("/")} às ${booking.time}`;
+
+    const price = document.createElement("strong");
+    price.className = "history-price";
+    price.textContent = formatMoney(booking.price);
+
+    info.append(name, details);
+    item.append(info, price);
+    history.appendChild(item);
+  });
+}
+
+// Atualiza os agendamentos
 function renderBookings() {
   const total = bookings.length;
   const completed = bookings.filter(b => b.completed).length;
@@ -51,13 +313,12 @@ function renderBookings() {
     .reduce((sum, b) => sum + Number(b.price || 0), 0);
 
   document.getElementById("revenue").textContent =
-    revenue.toLocaleString("pt-BR", {
-      style: "currency",
-      currency: "BRL"
-    });
+    formatMoney(revenue);
 
   document.getElementById("count").textContent =
     `${total} registros`;
+
+  renderFinancialDashboard();
 
   if (total === 0) {
     bookingList.innerHTML =
@@ -113,7 +374,17 @@ function renderBookings() {
         ? "#70d69a"
         : "#d8aa54";
 
-      info.append(name, details, document.createElement("br"), status);
+      const price = document.createElement("small");
+      price.textContent = "Valor: " + formatMoney(booking.price);
+
+      info.append(
+        name,
+        details,
+        document.createElement("br"),
+        status,
+        document.createElement("br"),
+        price
+      );
 
       const actions = document.createElement("div");
       actions.className = "actions";
@@ -148,6 +419,7 @@ function renderBookings() {
     });
 }
 
+// Busca os agendamentos no Supabase
 async function loadBookings() {
   if (!currentUser) {
     bookings = [];
@@ -170,7 +442,7 @@ async function loadBookings() {
     return;
   }
 
-  bookings = data.map(row => ({
+  bookings = (data || []).map(row => ({
     id: row.id,
     client: row.client,
     phone: row.phone,
@@ -184,6 +456,7 @@ async function loadBookings() {
   renderBookings();
 }
 
+// Concluir ou atualizar agendamento
 async function updateBooking(id, changes) {
   if (!currentUser) return;
 
@@ -201,6 +474,7 @@ async function updateBooking(id, changes) {
   await loadBookings();
 }
 
+// Excluir agendamento
 async function deleteBooking(id) {
   if (!currentUser) return;
 
@@ -218,6 +492,7 @@ async function deleteBooking(id) {
   await loadBookings();
 }
 
+// Criar novo agendamento
 form.addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -292,11 +567,14 @@ form.addEventListener("submit", async event => {
   }
 });
 
+// Inicialização do BarberPro
 async function initializeBarberPro() {
   if (!barberproDB) {
     showError("Cliente Supabase não encontrado. Confira supabase.js.");
     return;
   }
+
+  createFinancialDashboard();
 
   const { data, error } = await barberproDB.auth.getSession();
 
@@ -316,7 +594,9 @@ async function initializeBarberPro() {
   });
 }
 
+// Pesquisa de agendamentos
 document.getElementById("search")
-  .addEventListener("input", renderBookings);
+  ?.addEventListener("input", renderBookings);
 
+// Inicia o sistema
 initializeBarberPro();
