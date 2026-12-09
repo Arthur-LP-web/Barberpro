@@ -1,18 +1,23 @@
-/* =================================
-   BARBERPRO — DESIGN PROFISSIONAL
-================================= */
+/* ==========================================
+   BARBERPRO — DESIGN PROFISSIONAL AZUL
+========================================== */
 
 :root {
-  --background: #0c0d10;
-  --surface: #15171c;
-  --surface-light: #1d2027;
-  --border: #2b2e37;
-  --gold: #d8aa54;
-  --gold-light: #f0ca7c;
-  --text: #f5f5f5;
-  --muted: #9b9da6;
-  --green: #45bd7b;
-  --red: #d45b62;
+  --background: #080d18;
+  --surface: #101a2b;
+  --surface-light: #17243a;
+  --surface-hover: #1d304c;
+  --border: #263852;
+
+  --blue: #3b82f6;
+  --blue-light: #60a5fa;
+  --blue-dark: #2563eb;
+  --blue-glow: rgba(59, 130, 246, 0.18);
+
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --green: #34d399;
+  --red: #f87171;
 }
 
 * {
@@ -28,11 +33,33 @@ html {
 body {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at top, #202027 0%, transparent 55%),
+    radial-gradient(ellipse at top, #142746 0%, transparent 55%),
     var(--background);
   color: var(--text);
   font-family: Inter, Arial, sans-serif;
   line-height: 1.5;
+}
+
+/* LOGIN E CADASTRO */
+
+.auth-card {
+  width: min(92%, 430px);
+  margin: 45px auto;
+  padding: 32px;
+  background: linear-gradient(145deg, #142238, #0e1727);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+.auth-card h2 {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.auth-card p {
+  color: var(--muted);
+  margin-bottom: 18px;
 }
 
 /* CABEÇALHO */
@@ -40,7 +67,7 @@ body {
 .topbar {
   min-height: 76px;
   padding: 0 7%;
-  background: rgba(21, 23, 28, 0.95);
+  background: rgba(8, 13, 24, 0.94);
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -48,7 +75,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 10;
-  backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
 }
 
 .logo {
@@ -58,7 +85,7 @@ body {
 }
 
 .logo span {
-  color: var(--gold);
+  color: var(--blue-light);
 }
 
 .status {
@@ -67,7 +94,7 @@ body {
   font-weight: 600;
 }
 
-/* CONTEÚDO PRINCIPAL */
+/* CONTEÚDO */
 
 .container {
   max-width: 1150px;
@@ -84,7 +111,7 @@ body {
 }
 
 .eyebrow {
-  color: var(--gold);
+  color: var(--blue-light);
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 2.5px;
@@ -104,16 +131,16 @@ h1 {
 }
 
 .today {
-  color: var(--gold-light);
+  color: var(--blue-light);
   font-size: 14px;
   font-weight: 600;
-  background: rgba(216, 170, 84, 0.08);
-  border: 1px solid rgba(216, 170, 84, 0.2);
+  background: rgba(59, 130, 246, 0.10);
+  border: 1px solid rgba(59, 130, 246, 0.25);
   padding: 12px 17px;
   border-radius: 10px;
 }
 
-/* INDICADORES */
+/* ESTATÍSTICAS */
 
 .stats {
   display: grid;
@@ -124,20 +151,21 @@ h1 {
 
 .stat-card,
 .panel {
-  background: linear-gradient(145deg, #1b1e25, #14161b);
+  background: linear-gradient(145deg, #17243a, #101a2b);
   border: 1px solid var(--border);
   border-radius: 15px;
   padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.20);
 }
 
 .stat-card {
-  transition: transform 0.2s, border-color 0.2s;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
 .stat-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(216, 170, 84, 0.5);
+  border-color: var(--blue);
+  box-shadow: 0 12px 30px var(--blue-glow);
 }
 
 .stat-card span {
@@ -148,7 +176,7 @@ h1 {
 .stat-card strong {
   display: block;
   font-size: clamp(24px, 3vw, 32px);
-  color: var(--gold);
+  color: var(--blue-light);
   margin-top: 12px;
 }
 
@@ -164,7 +192,7 @@ h2 {
   font-weight: 700;
 }
 
-/* FORMULÁRIO */
+/* FORMULÁRIOS */
 
 .form-grid {
   display: grid;
@@ -176,7 +204,7 @@ label {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  color: #d1d2d6;
+  color: #cbd5e1;
   font-size: 13px;
   font-weight: 600;
 }
@@ -186,9 +214,9 @@ select {
   width: 100%;
   min-height: 46px;
   padding: 12px 14px;
-  border: 1px solid #363943;
+  border: 1px solid #344762;
   border-radius: 9px;
-  background: #101217;
+  background: #0b1423;
   color: var(--text);
   outline: none;
   font-family: inherit;
@@ -197,13 +225,13 @@ select {
 }
 
 input::placeholder {
-  color: #737681;
+  color: #718096;
 }
 
 input:focus,
 select:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px rgba(216, 170, 84, 0.12);
+  border-color: var(--blue-light);
+  box-shadow: 0 0 0 3px var(--blue-glow);
 }
 
 input[type="date"],
@@ -218,8 +246,8 @@ button {
   border: none;
   border-radius: 9px;
   padding: 12px 18px;
-  background: linear-gradient(135deg, var(--gold-light), var(--gold));
-  color: #17130b;
+  background: linear-gradient(135deg, #60a5fa, #2563eb);
+  color: white;
   font-family: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -229,7 +257,7 @@ button {
 
 button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 18px rgba(216, 170, 84, 0.2);
+  box-shadow: 0 5px 20px rgba(59, 130, 246, 0.30);
 }
 
 button:active {
@@ -267,7 +295,7 @@ form button {
 
 .booking {
   background: var(--surface-light);
-  border: 1px solid #30343e;
+  border: 1px solid #30425c;
   border-radius: 12px;
   padding: 19px;
   margin-bottom: 13px;
@@ -279,7 +307,7 @@ form button {
 }
 
 .booking:hover {
-  border-color: rgba(216, 170, 84, 0.4);
+  border-color: var(--blue);
   transform: translateY(-2px);
 }
 
@@ -295,7 +323,7 @@ form button {
 }
 
 .booking-info small {
-  color: #a9abb4;
+  color: #a9bad0;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
@@ -314,14 +342,16 @@ form button {
 }
 
 .actions .delete {
-  background: #a93e48;
+  background: #b93848;
   color: white;
 }
 
 .actions .done {
-  background: #26794e;
+  background: #16845b;
   color: white;
 }
+
+/* AGENDAMENTOS VAZIOS */
 
 .empty {
   color: var(--muted);
@@ -336,7 +366,7 @@ form button {
 footer {
   text-align: center;
   padding: 30px 15px;
-  color: #777b85;
+  color: #718096;
   font-size: 12px;
   border-top: 1px solid var(--border);
   margin-top: 50px;
@@ -347,7 +377,7 @@ footer {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--gold-light);
+  outline: 2px solid var(--blue-light);
   outline-offset: 3px;
 }
 
@@ -424,6 +454,11 @@ select:focus-visible {
 
   .list-heading {
     align-items: flex-start;
+  }
+
+  .auth-card {
+    padding: 23px;
+    margin: 25px auto;
   }
 
   h2 {
