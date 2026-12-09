@@ -2,7 +2,11 @@
 const form = document.getElementById("bookingForm");
 const bookingList = document.getElementById("bookingList");
 
-let bookings = JSON.parse(localStorage.getItem("barberBookings")) || [];
+let bookings = [];
+let currentUser = null;
+let loading = false;
+
+const supabase = window.barberproSupabase;
 
 const prices = {
   "Corte de cabelo": 35,
@@ -12,6 +16,12 @@ const prices = {
 };
 
 const today = new Date();
+const todayString = [
+  today.getFullYear(),
+  String(today.getMonth() + 1).padStart(2, "0"),
+  String(today.getDate()).padStart(2, "0")
+].join("-");
+
 document.getElementById("today").textContent =
   today.toLocaleDateString("pt-BR", {
     day: "2-digit",
@@ -19,11 +29,11 @@ document.getElementById("today").textContent =
     year: "numeric"
   });
 
-document.getElementById("date").min =
-  today.toISOString().split("T")[0];
+document.getElementById("date").min = todayString;
 
-function saveBookings() {
-  localStorage.setItem("barberBookings", JSON.stringify(bookings));
+function showError(message) {
+  alert("Erro: " + message);
+  console.error(message);
 }
 
 function renderBookings() {
@@ -36,16 +46,17 @@ function renderBookings() {
   document.getElementById("completed").textContent = completed;
 
   const revenue = bookings
-  .filter(b => b.completed)
-  .reduce((sum, b) => sum + (prices[b.service] || 0), 0);
+    .filter(b => b.completed)
+    .reduce((sum, b) => sum + Number(b.price || 0), 0);
 
-document.getElementById("revenue").textContent =
-  revenue.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL"
-  });
+  document.getElementById("revenue").textContent =
+    revenue.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL"
+    });
 
-  document.getElementById("count").textContent = `${total} registros`;
+  document.getElementById("count").textContent =
+    `${total} registros`;
 
   if (total === 0) {
     bookingList.innerHTML =
@@ -56,23 +67,27 @@ document.getElementById("revenue").textContent =
   bookingList.innerHTML = "";
 
   const searchTerm = (
-  document.getElementById("search")?.value || ""
-).toLowerCase();
+    document.getElementById("search")?.value || ""
+  ).toLowerCase();
 
-const filteredBookings = bookings.filter(b =>
-  [b.client, b.phone, b.service, b.date]
-    .some(value => String(value).toLowerCase().includes(searchTerm))
-);
+  const filteredBookings = bookings.filter(b =>
+    [b.client, b.phone, b.service, b.date]
+      .some(value =>
+        String(value).toLowerCase().includes(searchTerm)
+      )
+  );
 
-if (filteredBookings.length === 0) {
-  bookingList.innerHTML =
-    '<p class="empty">Nenhum agendamento encontrado.</p>';
-  return;
-}
+  if (filteredBookings.length === 0) {
+    bookingList.innerHTML =
+      '<p class="empty">Nenhum agendamento encontrado.</p>';
+    return;
+  }
 
-filteredBookings
+  filteredBookings
     .slice()
-    .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))
+    .sort((a, b) =>
+      (a.date + a.time).localeCompare(b.date + b.time)
+    )
     .forEach(booking => {
       const item = document.createElement("article");
       item.className = "booking";
@@ -92,7 +107,10 @@ filteredBookings
       status.textContent = booking.completed
         ? "✓ Atendimento concluído"
         : "● Aguardando atendimento";
-      status.style.color = booking.completed ? "#70d69a" : "#d8aa54";
+
+      status.style.color = booking.completed
+        ? "#70d69a"
+        : "#d8aa54";
 
       info.append(name, details, document.createElement("br"), status);
 
@@ -103,22 +121,23 @@ filteredBookings
         const doneButton = document.createElement("button");
         doneButton.className = "done";
         doneButton.textContent = "Concluir";
-        doneButton.addEventListener("click", () => {
-          booking.completed = true;
-          saveBookings();
-          renderBookings();
+
+        doneButton.addEventListener("click", async () => {
+          await updateBooking(booking.id, {
+            completed: true
+          });
         });
+
         actions.appendChild(doneButton);
       }
 
       const deleteButton = document.createElement("button");
       deleteButton.className = "delete";
       deleteButton.textContent = "Excluir";
-      deleteButton.addEventListener("click", () => {
+
+      deleteButton.addEventListener("click", async () => {
         if (confirm("Deseja excluir este agendamento?")) {
-          bookings = bookings.filter(b => b.id !== booking.id);
-          saveBookings();
-          renderBookings();
+          await deleteBooking(booking.id);
         }
       });
 
@@ -128,8 +147,85 @@ filteredBookings
     });
 }
 
-form.addEventListener("submit", event => {
+async function loadBookings() {
+  if (!currentUser) {
+    bookings = [];
+    renderBookings();
+    return;
+  }
+
+  loading = true;
+
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("*")
+    .eq("user_id", currentUser.id)
+    .order("booking_date", { ascending: true });
+
+  loading = false;
+
+  if (error) {
+    showError("Não foi possível carregar agendamentos: " + error.message);
+    return;
+  }
+
+  bookings = data.map(row => ({
+    id: row.id,
+    client: row.client,
+    phone: row.phone,
+    service: row.service,
+    price: Number(row.price || 0),
+    date: row.booking_date,
+    time: row.booking_time,
+    completed: row.completed
+  }));
+
+  renderBookings();
+}
+
+async function updateBooking(id, changes) {
+  if (!currentUser) return;
+
+  const { error } = await supabase
+    .from("bookings")
+    .update(changes)
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    showError("Não foi possível atualizar: " + error.message);
+    return;
+  }
+
+  await loadBookings();
+}
+
+async function deleteBooking(id) {
+  if (!currentUser) return;
+
+  const { error } = await supabase
+    .from("bookings")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", currentUser.id);
+
+  if (error) {
+    showError("Não foi possível excluir: " + error.message);
+    return;
+  }
+
+  await loadBookings();
+}
+
+form.addEventListener("submit", async event => {
   event.preventDefault();
+
+  if (!currentUser) {
+    alert("Entre na sua conta antes de cadastrar um agendamento.");
+    return;
+  }
+
+  if (loading) return;
 
   const client = document.getElementById("client").value.trim();
   const phone = document.getElementById("phone").value.trim();
@@ -142,7 +238,7 @@ form.addEventListener("submit", event => {
     return;
   }
 
-  if (date < today.toISOString().split("T")[0]) {
+  if (date < todayString) {
     alert("Escolha uma data válida.");
     return;
   }
@@ -156,25 +252,63 @@ form.addEventListener("submit", event => {
     return;
   }
 
-  bookings.push({
-    id: Date.now().toString(),
-    client,
-    phone,
-    service,
-    date,
-    time,
-    completed: false
-  });
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
 
-  saveBookings();
-  renderBookings();
+  const { error } = await supabase
+    .from("bookings")
+    .insert({
+      user_id: currentUser.id,
+      client,
+      phone,
+      service,
+      price: prices[service] || 0,
+      booking_date: date,
+      booking_time: time,
+      completed: false
+    });
+
+  submitButton.disabled = false;
+
+  if (error) {
+    showError("Não foi possível cadastrar: " + error.message);
+    return;
+  }
+
+  await loadBookings();
   form.reset();
 
-  document.getElementById("date").min =
-    today.toISOString().split("T")[0];
+  document.getElementById("date").min = todayString;
 
   alert("Agendamento cadastrado com sucesso!");
 });
 
-renderBookings();
-document.getElementById("search").addEventListener("input", renderBookings);
+// Inicialização e recuperação da sessão
+async function initializeBarberPro() {
+  if (!supabase) {
+    showError("Supabase não foi inicializado.");
+    return;
+  }
+
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    showError("Erro ao verificar login: " + error.message);
+    return;
+  }
+
+  currentUser = data.session?.user || null;
+
+  await loadBookings();
+
+  supabase.auth.onAuthStateChange((_event, session) => {
+    currentUser = session?.user || null;
+
+    Promise.resolve().then(() => loadBookings());
+  });
+}
+
+document.getElementById("search")
+  .addEventListener("input", renderBookings);
+
+initializeBarberPro();
